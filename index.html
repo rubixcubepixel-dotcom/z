@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>復習TODO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Bebas+Neue&display=swap');
+:root{
+  --bg:#faf8f5;--sur:#fff;--bdr:#e0dbd3;--txt:#1a1814;--mut:#9a9488;--acc:#c8401a;
+  --r2:#2e7d32;--r2bg:#e8f5e9;
+  --r3:#c62828;--r3bg:#fce4ec;
+  --r4:#1565c0;--r4bg:#e3f2fd;
+  --r5:#6a1b9a;--r5bg:#f3e5f5;
+  --r6:#00695c;--r6bg:#e0f2f1;
+  --ok:#2e7d32;--okbg:#e8f5e9;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Noto Sans JP',sans-serif;color:var(--txt);padding:12px 10px;}
+.app{max-width:520px;margin:0 auto;}
+
+.hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;padding-bottom:8px;border-bottom:3px solid var(--txt);}
+.ttl{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;}
+.ttl span{color:var(--acc);}
+.date-lbl{font-size:11px;font-weight:700;color:var(--acc);}
+.save-lbl{font-size:10px;padding:2px 8px;border-radius:8px;}
+.save-lbl.ok{background:var(--okbg);color:var(--ok);}
+.save-lbl.ng{background:var(--r3bg);color:var(--r3);}
+
+.tabs{display:flex;gap:3px;background:var(--sur);border:1px solid var(--bdr);border-radius:8px;padding:4px;margin-bottom:10px;}
+.tab{flex:1;padding:7px 0;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Noto Sans JP',sans-serif;background:none;color:var(--mut);}
+.tab.on{background:var(--txt);color:white;}
+
+/* 今日ビュー */
+.no-task{text-align:center;padding:36px 0;color:var(--mut);}
+.no-task .ico{font-size:40px;margin-bottom:8px;}
+.no-task p{font-size:13px;font-weight:700;}
+
+.sec{font-size:10px;font-weight:700;color:var(--mut);letter-spacing:.08em;margin:14px 0 6px;}
+.sec:first-child{margin-top:0;}
+
+.item{display:flex;align-items:stretch;background:var(--sur);border:1px solid var(--bdr);border-radius:9px;margin-bottom:7px;overflow:hidden;}
+.item.done{opacity:.55;}
+.item.late{border-color:var(--r3);border-width:2px;}
+.item-bar{width:5px;flex-shrink:0;}
+.b2{background:var(--r2);}.b3{background:var(--r3);}.b4{background:var(--r4);}.b5{background:var(--r5);}.b6{background:var(--r6);}
+.item-body{flex:1;padding:9px 11px;}
+.item-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;}
+.rtag{font-size:10px;font-weight:900;padding:2px 7px;border-radius:4px;}
+.t2{background:var(--r2bg);color:var(--r2);}
+.t3{background:var(--r3bg);color:var(--r3);}
+.t4{background:var(--r4bg);color:var(--r4);}
+.t5{background:var(--r5bg);color:var(--r5);}
+.t6{background:var(--r6bg);color:var(--r6);}
+.item-title{font-size:12px;font-weight:700;}
+.item-title.done{text-decoration:line-through;color:var(--mut);}
+.badge{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:700;}
+.badge.ok{background:var(--okbg);color:var(--ok);}
+.badge.late{background:var(--r3bg);color:var(--r3);}
+.badge.now{background:#fff3e0;color:#e65100;}
+.item-sub{font-size:10px;color:var(--mut);}
+.chk-btn{display:flex;align-items:center;justify-content:center;padding:0 13px;border-left:1px solid var(--bdr);cursor:pointer;background:none;border-top:none;border-right:none;border-bottom:none;flex-shrink:0;}
+.chk-btn:hover{background:#f5f5f5;}
+.chk-btn input{width:21px;height:21px;cursor:pointer;accent-color:var(--acc);pointer-events:none;}
+
+/* 週ビュー */
+.wnav{display:flex;align-items:center;gap:5px;background:var(--sur);border:1px solid var(--bdr);border-radius:8px;padding:7px 10px;margin-bottom:8px;}
+.wnav button{background:var(--bg);border:1px solid var(--bdr);border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;}
+.wnav button:hover{background:#eee;}
+.wnav .now{background:var(--acc);color:white;border-color:var(--acc);}
+#wlbl{flex:1;text-align:center;font-size:11px;font-weight:700;}
+
+.prog{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;}
+.pc{flex:1;min-width:100px;background:var(--sur);border:1px solid var(--bdr);border-radius:7px;padding:6px 10px;}
+.pc-lbl{font-size:9px;font-weight:700;margin-bottom:3px;}
+.pc-lbl.l2{color:var(--r2);}.pc-lbl.l3{color:var(--r3);}.pc-lbl.l4{color:var(--r4);}.pc-lbl.l5{color:var(--r5);}.pc-lbl.l6{color:var(--r6);}
+.pb{height:4px;background:#f0ece8;border-radius:2px;overflow:hidden;margin-bottom:2px;}
+.pf{height:100%;border-radius:2px;transition:width .3s;}
+.pf.f2{background:var(--r2);}.pf.f3{background:var(--r3);}.pf.f4{background:var(--r4);}.pf.f5{background:var(--r5);}.pf.f6{background:var(--r6);}
+.pc-n{font-size:9px;color:var(--mut);}
+
+.dcard{background:var(--sur);border:1px solid var(--bdr);border-radius:8px;margin-bottom:8px;overflow:hidden;}
+.dcard.today{border-color:var(--acc);border-width:2px;}
+.dhdr{display:flex;align-items:center;gap:8px;padding:7px 11px;background:#fafaf8;border-bottom:1px solid var(--bdr);}
+.dname{font-size:13px;font-weight:700;}
+.dname.today{color:var(--acc);}
+.ddate{font-size:10px;color:var(--mut);}
+.today-mk{margin-left:auto;font-size:9px;background:var(--acc);color:white;padding:1px 7px;border-radius:7px;font-weight:700;}
+.drevs{padding:8px 11px;display:flex;flex-direction:column;gap:5px;}
+.drev{display:flex;align-items:center;gap:7px;}
+.drtag{font-size:9px;font-weight:900;padding:2px 6px;border-radius:3px;min-width:50px;text-align:center;}
+.ddue{font-size:10px;min-width:85px;}
+.ddue.we{color:#9c27b0;font-weight:700;}
+.ddue.wd{color:var(--txt);font-weight:700;}
+.wchk{display:flex;align-items:center;gap:5px;flex:1;padding:4px 8px;border-radius:5px;border:1px solid var(--bdr);background:var(--bg);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wchk:hover{border-color:var(--acc);}
+.wchk.wdone{background:var(--okbg);border-color:var(--ok);}
+.wchk.wlate{background:var(--r3bg);border-color:var(--r3);}
+.wchk input{width:14px;height:14px;accent-color:var(--acc);cursor:pointer;pointer-events:none;}
+.wchk-lbl{font-size:10px;font-weight:700;flex:1;}
+.wchk-lbl.done{text-decoration:line-through;color:var(--mut);}
+.mbadge{font-size:8px;padding:1px 4px;border-radius:3px;font-weight:700;}
+.mbadge.ok{background:var(--okbg);color:var(--ok);}
+.mbadge.late{background:var(--r3bg);color:var(--r3);}
+.mbadge.now{background:#fff3e0;color:#e65100;}
+.mbadge.fut{background:#f0f0f0;color:#888;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div>
+      <div class="ttl">REVIEW <span>TODO</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+      <div class="date-lbl" id="dlbl"></div>
+      <div class="save-lbl ok" id="slbl">✓ 保存済</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="t-today" onclick="go('today')">📋 今日やること</button>
+    <button class="tab" id="t-week" onclick="go('week')">📅 週ビュー</button>
+  </div>
+
+  <div id="v-today"></div>
+  <div id="v-week" style="display:none">
+    <div class="wnav">
+      <button onclick="sw(-1)">◀</button>
+      <button class="now" onclick="sw(0)">今週</button>
+      <button onclick="sw(1)">▶</button>
+      <span id="wlbl"></span>
+    </div>
+    <div class="prog" id="prog"></div>
+    <div id="wcards"></div>
+  </div>
+</div>
+
+<script>
+// ── storage ──
+const KEY='rtodo_v1';
+function ld(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return{}}}
+function sv(d){try{localStorage.setItem(KEY,JSON.stringify(d));sl('ok','✓ 保存済')}catch{sl('ng','保存失敗')}}
+function sl(c,m){const e=document.getElementById('slbl');e.className='save-lbl '+c;e.textContent=m}
+
+// ── 日付 ──
+const DOW=['日','月','火','水','木','金','土'];
+const toK=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+const fmt=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const fmtK=k=>{ const d=new Date(k+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}`; };
+const dowK=k=>DOW[new Date(k+'T00:00:00').getDay()];
+const isWE=k=>{const w=new Date(k+'T00:00:00').getDay();return w===0||w===6};
+
+function getMon(d){
+  const r=new Date(d),day=r.getDay();
+  r.setDate(r.getDate()+(day===0?-6:1-day));r.setHours(0,0,0,0);return r;
+}
+
+const NOW=new Date();
+const TODAY=toK(NOW);
+const NOW_MIN=NOW.getHours()*60+NOW.getMinutes();
+
+// ── 復習定義 ──
+// fixed: 授業スケジュールベース（学習日=月〜金）
+// 各曜日(0=月..4=金)の締切時間
+const R2_DEAD=[21*60,21*60,21*60,21*60,21*60]; // 翌日の夜21時
+const R3_DEAD=[21*60,21*60,-1,-1,21*60];
+const R4_DEAD=[16*60+50,21*60,21*60,21*60,21*60];
+const RDEFS=[
+  {k:'r2',off:1, lbl:'復習②',cls:'t2',bar:'b2',desc:'×△を頭の中でイメージ再現（10〜15分）'},
+  {k:'r3',off:3, lbl:'復習③',cls:'t3',bar:'b3',desc:'×△を解き直す'},
+  {k:'r4',off:7, lbl:'復習④',cls:'t4',bar:'b4',desc:'◎以外を解き直す'},
+  {k:'r5',off:30,lbl:'復習⑤',cls:'t5',bar:'b5',desc:'全問ざっと確認'},
+  {k:'r6',off:60,lbl:'復習⑥',cls:'t6',bar:'b6',desc:'全問解き直す'},
+];
+
+// ── state ──
+function getWS(wk){
+  const a=ld();
+  if(!a[wk]) a[wk]={r2:Array(5).fill(false),r3:Array(5).fill(false),r4:Array(5).fill(false),r5:Array(5).fill(false),r6:Array(5).fill(false)};
+  ['r2','r3','r4','r5','r6'].forEach(t=>{while(a[wk][t].length<5)a[wk][t].push(false)});
+  return a[wk];
+}
+function toggle(wk,type,i){
+  const a=ld();
+  if(!a[wk]) a[wk]={r2:Array(5).fill(false),r3:Array(5).fill(false),r4:Array(5).fill(false),r5:Array(5).fill(false),r6:Array(5).fill(false)};
+  ['r2','r3','r4','r5','r6'].forEach(t=>{while(a[wk][t].length<5)a[wk][t].push(false)});
+  a[wk][type][i]=!a[wk][type][i];
+  sv(a);
+  renderAll();
+}
+
+// badge
+function badgeInfo(dueK,done,dead){
+  if(done) return{cls:'ok',txt:'✓完了'};
+  if(dueK>TODAY) return{cls:'fut',txt:'予定'};
+  if(dueK===TODAY){
+    if(dead<0||NOW_MIN<dead) return{cls:'now',txt:'今日'};
+    return{cls:'late',txt:'⚠未了'};
+  }
+  return{cls:'late',txt:'⚠未了'};
+}
+function isOD(dueK,done,dead){
+  if(done||dueK>TODAY) return false;
+  if(dueK<TODAY) return true;
+  return dead>=0&&NOW_MIN>=dead;
+}
+
+// ── 今日ビュー ──
+function renderToday(){
+  const el=document.getElementById('v-today');
+  el.innerHTML='';
+  const todayItems=[];
+  const lateItems=[];
+
+  // 今日dueのタスクを逆算
+  RDEFS.forEach(def=>{
+    const learnDate=addD(new Date(TODAY+'T00:00:00'),-def.off);
+    const dow=learnDate.getDay();
+    if(dow===0||dow===6) return;
+    const dayIdx=dow-1;
+    const mon=getMon(learnDate);
+    const wk=toK(mon);
+    const st=getWS(wk);
+    const done=!!st[def.k][dayIdx];
+          const dead=def.k==='r2'?R2_DEAD[dayIdx]:def.k==='r3'?R3_DEAD[dayIdx]:def.k==='r4'?R4_DEAD[dayIdx]:-1;
+    todayItems.push({def,learnDate,dayIdx,wk,done,dead});
+  });
+
+  // 過去の未完了タスク：localStorageに保存された全週をスキャン
+  const all=ld();
+  Object.keys(all).sort().forEach(wk=>{
+    for(let i=0;i<5;i++){
+      const learnDate=addD(new Date(wk+'T00:00:00'),i);
+      RDEFS.forEach(def=>{
+        const dueDate=addD(learnDate,def.off);
+        const dueK=toK(dueDate);
+        if(dueK>=TODAY) return; // 今日以降は除外
+        const done=!!(all[wk][def.k]&&all[wk][def.k][i]);
+        if(!done) lateItems.push({def,learnDate,dayIdx:i,wk,done:false,dead:-1,dueK});
+      });
+    }
+  });
+
+  if(todayItems.length===0&&lateItems.length===0){
+    el.innerHTML=`<div class="no-task"><div class="ico">🎉</div><p>今日の復習はありません</p></div>`;
+    return;
+  }
+
+  // 今日のタスク
+  if(todayItems.length>0){
+    const sec=document.createElement('div');sec.className='sec';sec.textContent='📋 今日やること';
+    el.appendChild(sec);
+    todayItems.sort((a,b)=>a.done-b.done);
+    todayItems.forEach(({def,learnDate,dayIdx,wk,done,dead})=>{
+      const late=isOD(TODAY,done,dead);
+      const bg=getBadgeInfo2(done,late,dead);
+      el.appendChild(mkTodayItem(def,learnDate,dayIdx,wk,done,bg,late));
+    });
+  }
+
+  // 未完了の過去タスク（新しい順に最大10件）
+  if(lateItems.length>0){
+    const sec2=document.createElement('div');sec2.className='sec';sec2.textContent='⚠️ 未完了の過去タスク';
+    el.appendChild(sec2);
+    lateItems
+      .sort((a,b)=>b.dueK.localeCompare(a.dueK)) // 新しい順
+      .slice(0,10)
+      .forEach(({def,learnDate,dayIdx,wk})=>{
+        const bg={cls:'late',txt:'⚠未了'};
+        el.appendChild(mkTodayItem(def,learnDate,dayIdx,wk,false,bg,true));
+      });
+  }
+}
+
+function mkTodayItem(def,learnDate,dayIdx,wk,done,bg,late){
+  const div=document.createElement('div');
+  div.className=`item${done?' done':late?' late':''}`;
+  div.innerHTML=`
+    <div class="item-bar ${def.bar}"></div>
+    <div class="item-body">
+      <div class="item-top">
+        <span class="rtag ${def.cls}">${def.lbl}</span>
+        <span class="item-title${done?' done':''}">${fmt(learnDate)}（${DOW[learnDate.getDay()]}）の内容</span>
+        <span class="badge ${bg.cls}">${bg.txt}</span>
+      </div>
+      <div class="item-sub">${def.desc}</div>
+    </div>
+    <button class="chk-btn"><input type="checkbox" ${done?'checked':''}></button>`;
+  div.querySelector('.chk-btn').addEventListener('click',()=>toggle(wk,def.k,dayIdx));
+  return div;
+}
+
+function getBadgeInfo2(done,late,dead){
+  if(done) return{cls:'ok',txt:'✓完了'};
+  if(late) return{cls:'late',txt:'⚠未了'};
+  if(dead<0||NOW_MIN<dead) return{cls:'now',txt:'今日'};
+  return{cls:'late',txt:'⚠未了'};
+}
+
+// ── 週ビュー ──
+let curMon=getMon(new Date());
+
+function renderWeek(){
+  const wk=toK(curMon);
+  const fri=addD(curMon,4);
+  document.getElementById('wlbl').textContent=`${fmt(curMon)}(月)〜${fmt(fri)}(金)`;
+  const st=getWS(wk);
+  const cnts={r2:0,r3:0,r4:0,r5:0,r6:0};
+  const cards=document.getElementById('wcards');
+  cards.innerHTML='';
+
+  ['月','火','水','木','金'].forEach((dn,i)=>{
+    const ld=addD(curMon,i);
+    const ldK=toK(ld);
+    const isT=ldK===TODAY;
+
+    const card=document.createElement('div');
+    card.className='dcard'+(isT?' today':'');
+    card.innerHTML=`<div class="dhdr"><span class="dname${isT?' today':''}">${dn}曜</span><span class="ddate">${fmt(ld)}</span>${isT?'<span class="today-mk">今日</span>':''}</div>`;
+
+    const revs=document.createElement('div');revs.className='drevs';
+
+    RDEFS.forEach(def=>{
+      const dueDate=addD(ld,def.off);
+      const dueK=toK(dueDate);
+      const done=!!st[def.k][i];
+      const dead=def.k==='r2'?R2_DEAD[i]:def.k==='r3'?R3_DEAD[i]:def.k==='r4'?R4_DEAD[i]:-1;
+      const we=isWE(dueK);
+      const od=isOD(dueK,done,dead);
+      const bi=badgeInfo(dueK,done,dead);
+      if(done) cnts[def.k]++;
+
+      const row=document.createElement('div');row.className='drev';
+      row.innerHTML=`<span class="drtag ${def.cls}">${def.lbl}</span>
+        <span class="ddue ${we?'we':'wd'}">📅${fmtK(dueK)}(${dowK(dueK)})</span>`;
+
+      const chk=document.createElement('label');
+      chk.className=`wchk${done?' wdone':od?' wlate':''}`;
+      chk.innerHTML=`<input type="checkbox" ${done?'checked':''}><span class="wchk-lbl${done?' done':''}">${done?'完了':'未完了'}</span><span class="mbadge ${bi.cls}">${bi.txt}</span>`;
+      chk.querySelector('input').addEventListener('change',()=>toggle(wk,def.k,i));
+      row.appendChild(chk);
+      revs.appendChild(row);
+    });
+    card.appendChild(revs);
+    cards.appendChild(card);
+  });
+
+  // プログレス
+  const prog=document.getElementById('prog');
+  prog.innerHTML=RDEFS.map(def=>`
+    <div class="pc">
+      <div class="pc-lbl l${def.k[1]}">${def.lbl}</div>
+      <div class="pb"><div class="pf f${def.k[1]}" style="width:${cnts[def.k]/5*100}%"></div></div>
+      <div class="pc-n">${cnts[def.k]}/5</div>
+    </div>`).join('');
+}
+
+function sw(n){
+  if(n===0) curMon=getMon(new Date());
+  else curMon=addD(curMon,n*7);
+  renderWeek();
+}
+
+// ── タブ ──
+let curTab='today';
+function go(tab){
+  curTab=tab;
+  document.getElementById('v-today').style.display=tab==='today'?'block':'none';
+  document.getElementById('v-week').style.display=tab==='week'?'block':'none';
+  document.getElementById('t-today').className='tab'+(tab==='today'?' on':'');
+  document.getElementById('t-week').className='tab'+(tab==='week'?' on':'');
+  renderAll();
+}
+function renderAll(){
+  if(curTab==='today') renderToday();
+  else renderWeek();
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const d=new Date();
+  document.getElementById('dlbl').textContent=`${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}）`;
+  renderAll();
+});
+</script>
+</body>
+</html>
